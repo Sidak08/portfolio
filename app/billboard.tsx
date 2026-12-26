@@ -25,6 +25,7 @@ export default function Billboard({ items }: { items: Project[] }) {
     [hovered, hover] = useState(false);
   const element = useRef<HTMLDivElement>(null);
   const start = useRef<[number, number] | null>(null);
+  const progress = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const previousIndex = useRef<number | null>(0);
   const count = items.length;
@@ -54,6 +55,26 @@ export default function Billboard({ items }: { items: Project[] }) {
     previousIndex.current = index;
     if (changed && Math.abs(target - node.scrollLeft) >= 2)
       node.scrollTo({ left: target });
+    // Equal-width cards let us paint progress directly from native scroll,
+    // including partial swipes, without waiting for the snap to finish.
+    const paintProgress = () => {
+      const bar = progress.current;
+      if (!bar) return;
+      const range = node.scrollWidth - node.clientWidth;
+      const fraction =
+        range > 0 ? Math.min(1, Math.max(0, node.scrollLeft / range)) : 0;
+      const position = fraction * (count - 1);
+      const nearest = Math.round(position);
+      bar.style.setProperty(
+        "--ink",
+        items[nearest].scene?.accent ?? "var(--pink)",
+      );
+      bar.style.setProperty(
+        "--filled",
+        String(1 + (Math.abs(position - nearest) < 0.004 ? nearest : position)),
+      );
+    };
+    paintProgress();
     let timer: ReturnType<typeof setTimeout>;
     let touching = false;
     function settled() {
@@ -67,6 +88,7 @@ export default function Billboard({ items }: { items: Project[] }) {
       if (distance(nearest) < 2) set(cards.indexOf(nearest));
     }
     function scroll() {
+      paintProgress();
       clearTimeout(timer);
       timer = setTimeout(settled, 140);
     }
@@ -93,7 +115,7 @@ export default function Billboard({ items }: { items: Project[] }) {
       node.removeEventListener("scroll", scroll);
       node.removeEventListener("scrollend", settled);
     };
-  }, [inline, count, index]);
+  }, [inline, count, index, items]);
   const running =
     inline && visible && motion && playing && count > 1 && !reading && !hovered;
   useEffect(() => {
@@ -181,12 +203,21 @@ export default function Billboard({ items }: { items: Project[] }) {
           if (!e.target.hasAttribute("data-playback")) play(false);
         }}
       >
-        <div className="featureProgress" aria-hidden>
+        <div
+          className="featureProgress"
+          ref={progress}
+          aria-hidden
+          style={
+            {
+              "--ink": items[index].scene?.accent,
+              "--filled": index + 1,
+            } as React.CSSProperties
+          }
+        >
           {items.map((project, i) => (
             <span
               key={project.slug}
-              className={i < index ? "done" : i === index ? "current" : ""}
-              style={{ "--ink": project.scene?.accent } as React.CSSProperties}
+              style={{ "--segment": i } as React.CSSProperties}
             />
           ))}
         </div>

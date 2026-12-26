@@ -712,9 +712,14 @@
   background: #efe2ff35;
   border-radius: 4px;
 }
-.featureProgress .done,
-.featureProgress .current {
+.featureProgress span::before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: inherit;
   background: var(--ink, var(--pink));
+  transform-origin: left;
+  transform: scaleX(clamp(0, var(--filled) - var(--segment), 1));
 }
 @media (max-width: 700px) {
   .featureControls {
