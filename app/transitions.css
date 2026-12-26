@@ -233,3 +233,8 @@ nav a[href="/#hackathons"] {
 #hackathons h2 {
   text-align: center;
 }
+
+#contact .links a svg {
+  display: inline-block;
+  vertical-align: -0.14em;
+}

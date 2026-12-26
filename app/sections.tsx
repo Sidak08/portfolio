@@ -2,7 +2,7 @@ import Image from "next/image";
 import EmailResume from "./email-resume";
 import { Stack } from "./technology";
 import { Panel } from "./panels";
-import { FileText, ArrowUpRight } from "lucide-react";
+import { FileText, ArrowUp, ArrowUpRight } from "lucide-react";
 import SkillsCarousel from "./skills-carousel";
 import {
   jobs,
@@ -126,10 +126,18 @@ export default function Sections() {
         <a href={"mailto:" + email}>{email}</a>
         <Clipboard value={email} label="Copy email" />
         <div className="links">
-          <a href={github}>GitHub ↗</a>
-          <a href={linkedin}>LinkedIn ↗</a>
-          <a href={resume}>Résumé ↗</a>
-          <a href="#home">Back to top ↑</a>
+          <a href={github}>
+            GitHub <ArrowUpRight size={16} aria-hidden />
+          </a>
+          <a href={linkedin}>
+            LinkedIn <ArrowUpRight size={16} aria-hidden />
+          </a>
+          <a href={resume}>
+            Résumé <ArrowUpRight size={16} aria-hidden />
+          </a>
+          <a href="#home">
+            Back to top <ArrowUp size={16} aria-hidden />
+          </a>
         </div>
       </section>
     </>

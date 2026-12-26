@@ -65,14 +65,18 @@ export default function Billboard({ items }: { items: Project[] }) {
         range > 0 ? Math.min(1, Math.max(0, node.scrollLeft / range)) : 0;
       const position = fraction * (count - 1);
       const nearest = Math.round(position);
+      const offset = Math.abs(position - nearest) < 0.004 ? nearest : position;
+      const left = Math.floor(offset);
+      const right = Math.ceil(offset);
+      const from = items[left].scene?.accent ?? "var(--pink)";
+      const to = items[right].scene?.accent ?? "var(--pink)";
       bar.style.setProperty(
         "--ink",
-        items[nearest].scene?.accent ?? "var(--pink)",
+        left === right
+          ? from
+          : `color-mix(in oklab, ${from}, ${to} ${(offset - left) * 100}%)`,
       );
-      bar.style.setProperty(
-        "--filled",
-        String(1 + (Math.abs(position - nearest) < 0.004 ? nearest : position)),
-      );
+      bar.style.setProperty("--filled", String(1 + offset));
     };
     paintProgress();
     let timer: ReturnType<typeof setTimeout>;
@@ -85,7 +89,10 @@ export default function Billboard({ items }: { items: Project[] }) {
       const nearest = cards.reduce((a, b) =>
         distance(a) < distance(b) ? a : b,
       );
-      if (distance(nearest) < 2) set(cards.indexOf(nearest));
+      if (distance(nearest) < 2) {
+        progress.current?.removeAttribute("data-swiping");
+        set(cards.indexOf(nearest));
+      }
     }
     function scroll() {
       paintProgress();
@@ -94,6 +101,7 @@ export default function Billboard({ items }: { items: Project[] }) {
     }
     function start() {
       touching = true;
+      progress.current?.setAttribute("data-swiping", "");
       play(false);
     }
     function end() {
