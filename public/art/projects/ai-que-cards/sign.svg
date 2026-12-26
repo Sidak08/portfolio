@@ -1,3 +1,4 @@
-<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M4 4h18v12H2V4h2zm16 10V6H4v8h16zm2 4H2v2h20v-2z" fill="currentColor"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path d="M1 7h18v15H1zM3 9v11h14V9z" fill-rule="evenodd"/>
+  <path d="M4 4h18v15h-2V6H4zM7 1h17v15h-1V3H7zM5 12h10v2H5zM5 16h6v2H5z"/>
 </svg>

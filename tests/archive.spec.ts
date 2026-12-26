@@ -39,8 +39,8 @@ test("grid aligns after filtering and preserves search position", async ({
   for (const width of [320, 390, 768, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     for (const [query, count] of [
-      ["", 8],
-      ["react", 5],
+      ["", 10],
+      ["react", 7],
       ["ios status", 1],
       ["unmatched phrase", 0],
     ] as const) {
@@ -99,7 +99,14 @@ test("centered tiles light up without pointer input and reset on exit", async ({
     const next = page.locator(".archiveGrid .project").nth(2);
     for (const tile of [first, next]) {
       await tile.evaluate((el) =>
-        el.scrollIntoView({ behavior: "instant", block: "center" }),
+        window.scrollBy({
+          top:
+            el.getBoundingClientRect().top +
+            el.getBoundingClientRect().height *
+              (el.matches(".portrait") ? 0.25 : 0.5) -
+            innerHeight / 2,
+          behavior: "instant",
+        }),
       );
       await expect(tile).toHaveAttribute("data-centered", "");
       await expect
@@ -133,7 +140,7 @@ test("paired cards take turns, including after hovering or scrolling back", asyn
   await page.evaluate(() => document.fonts.ready);
   const pair = page.locator(".archiveGrid .half");
   const left = pair.first();
-  const right = pair.last();
+  const right = pair.nth(1);
   await expect(left.locator("h3")).toContainText("Heart of India");
   await expect(right.locator("h3")).toContainText("iOS Status Bar");
   const active = page.locator(
@@ -152,7 +159,7 @@ test("paired cards take turns, including after hovering or scrolling back", asyn
   await right.hover();
   await expect(active).toHaveText([/iOS Status Bar/]);
   await expect(left.locator(".sign i")).toHaveCSS("transform", "none");
-  await centerAt(0.5);
+  await centerAt(0.48);
   await expect(active).toHaveText([/Heart of India/]);
   await expect(right.locator(".sign i")).toHaveCSS("transform", "none");
   await centerAt(0.72);
@@ -198,4 +205,42 @@ test("only the centered job lights up, with manual hover and reduced motion", as
   await expect(jobs.nth(1)).toHaveAttribute("data-centered", "");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(active).toHaveCount(0);
+});
+
+test("scrolling the archive selects exactly one project in reading order", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/projects");
+  await page.evaluate(() => document.fonts.ready);
+  const grid = page.locator(".archiveGrid");
+  const titles = await grid.locator("h3").allTextContents();
+  expect(titles.slice(0, 5).map((s) => s.trim())).toEqual([
+    "AI Que Cards",
+    "Boom-Box.ai",
+    "EMNIST Character Classifier",
+    "Heart of India Ordering Platform",
+    "iOS Status Bar",
+  ]);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const seen = await grid.evaluate(async (el) => {
+      const frames: string[] = [];
+      const top = el.getBoundingClientRect().top + scrollY - innerHeight / 2;
+      const end = document.documentElement.scrollHeight - innerHeight;
+      for (let y = top; y < end + 64; y += 64) {
+        window.scrollTo({ top: y, behavior: "instant" });
+        await new Promise(requestAnimationFrame);
+        const active = el.querySelectorAll("[data-centered], [data-pointed]");
+        if (active.length !== 1)
+          throw Error(
+            "Expected one active card at " + y + ", got " + active.length,
+          );
+        const title = active[0].querySelector("h3")!.textContent!;
+        if (title !== frames.at(-1)) frames.push(title);
+      }
+      return frames;
+    });
+    expect(seen).toEqual(titles);
+  }
 });

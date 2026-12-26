@@ -23,11 +23,79 @@ export default function Billboard({ items }: { items: Project[] }) {
     [motion, allow] = useState(false),
     [reading, hold] = useState(false),
     [hovered, hover] = useState(false);
-  const element = useRef<HTMLDivElement>(null),
-    start = useRef<[number, number] | null>(null);
+  const element = useRef<HTMLDivElement>(null);
+  const start = useRef<[number, number] | null>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const previousIndex = useRef<number | null>(0);
   const count = items.length;
+  // Wait for the viewport before mounting any interactive preview.
+  const [inline, setInline] = useState(false);
+  useEffect(() => {
+    const desktop = matchMedia("(min-width: 701px)");
+    const sync = () => setInline(desktop.matches);
+    sync();
+    desktop.addEventListener("change", sync);
+    return () => desktop.removeEventListener("change", sync);
+  }, []);
+  // Let the browser handle touch inertia, direction changes and snapping.
+  // Only synchronize React after scrolling settles, never during a drag.
+  useEffect(() => {
+    const node = track.current;
+    if (!node || !count) return;
+    if (inline || !matchMedia("(max-width: 700px)").matches) {
+      previousIndex.current = null;
+      return;
+    }
+    const cards = Array.from(node.children) as HTMLElement[];
+    const center = (card: HTMLElement) =>
+      card.offsetLeft + (card.offsetWidth - node.clientWidth) / 2;
+    const target = center(cards[index]);
+    const changed = previousIndex.current !== index;
+    previousIndex.current = index;
+    if (changed && Math.abs(target - node.scrollLeft) >= 2)
+      node.scrollTo({ left: target });
+    let timer: ReturnType<typeof setTimeout>;
+    let touching = false;
+    function settled() {
+      clearTimeout(timer);
+      if (touching || !node) return;
+      const distance = (card: HTMLElement) =>
+        Math.abs(center(card) - node.scrollLeft);
+      const nearest = cards.reduce((a, b) =>
+        distance(a) < distance(b) ? a : b,
+      );
+      if (distance(nearest) < 2) set(cards.indexOf(nearest));
+    }
+    function scroll() {
+      clearTimeout(timer);
+      timer = setTimeout(settled, 140);
+    }
+    function start() {
+      touching = true;
+      play(false);
+    }
+    function end() {
+      touching = false;
+      scroll();
+    }
+    // A swipe can finish before hydration attaches the listeners.
+    if (!changed) settled();
+    node.addEventListener("touchstart", start, { passive: true });
+    node.addEventListener("touchend", end);
+    node.addEventListener("touchcancel", end);
+    node.addEventListener("scroll", scroll, { passive: true });
+    node.addEventListener("scrollend", settled);
+    return () => {
+      clearTimeout(timer);
+      node.removeEventListener("touchstart", start);
+      node.removeEventListener("touchend", end);
+      node.removeEventListener("touchcancel", end);
+      node.removeEventListener("scroll", scroll);
+      node.removeEventListener("scrollend", settled);
+    };
+  }, [inline, count, index]);
   const running =
-    visible && motion && playing && count > 1 && !reading && !hovered;
+    inline && visible && motion && playing && count > 1 && !reading && !hovered;
   useEffect(() => {
     const node = element.current;
     if (!node) return;
@@ -82,6 +150,7 @@ export default function Billboard({ items }: { items: Project[] }) {
         start.current = null;
       }}
       onTouchStart={(e) => {
+        if (!inline) return;
         if (
           (e.target as Element).closest(
             ".showcaseDemo,.browserSpace,button,a,select",
@@ -94,7 +163,7 @@ export default function Billboard({ items }: { items: Project[] }) {
         start.current = e.touches.length === 1 ? [t.clientX, t.clientY] : null;
       }}
       onTouchEnd={(e) => {
-        if (!start.current) return;
+        if (!inline || !start.current) return;
         const [x, y] = start.current,
           t = e.changedTouches[0],
           dx = t.clientX - x;
@@ -112,6 +181,15 @@ export default function Billboard({ items }: { items: Project[] }) {
           if (!e.target.hasAttribute("data-playback")) play(false);
         }}
       >
+        <div className="featureProgress" aria-hidden>
+          {items.map((project, i) => (
+            <span
+              key={project.slug}
+              className={i < index ? "done" : i === index ? "current" : ""}
+              style={{ "--ink": project.scene?.accent } as React.CSSProperties}
+            />
+          ))}
+        </div>
         <div
           className="featurePicker"
           role="group"
@@ -165,14 +243,6 @@ export default function Billboard({ items }: { items: Project[] }) {
             ))}
           </select>
           <ChevronDown aria-hidden />
-          {running && (
-            <i
-              key={index}
-              className="compactProgress"
-              aria-hidden
-              style={{ animationDuration: interval + "ms" }}
-            />
-          )}
         </div>
         {count > 1 && (
           <div className="tools">
@@ -182,7 +252,7 @@ export default function Billboard({ items }: { items: Project[] }) {
             >
               <ChevronLeft />
             </button>
-            {motion && (
+            {inline && motion && (
               <button
                 data-playback
                 aria-label={(playing ? "Pause" : "Play") + " featured projects"}
@@ -199,6 +269,7 @@ export default function Billboard({ items }: { items: Project[] }) {
       </div>
       <div
         className="slides"
+        ref={track}
         onPointerEnter={(e) => {
           if (e.pointerType === "mouse") hover(true);
         }}
@@ -230,17 +301,18 @@ export default function Billboard({ items }: { items: Project[] }) {
               </h3>
               <p>{p.showcase?.copy ?? p.summary}</p>
               <Stack items={p.technologies} />
-              <ProjectActions p={p} embedded={!!p.sandbox} />
+              <ProjectActions p={p} embedded={inline} featured />
             </div>
-            {p.sandbox ? (
-              <ProjectBrowser
-                site={p.sandbox}
-                active={index === i}
-                interact={() => play(false)}
-              />
-            ) : (
-              <ShowcaseDemo p={p} />
-            )}
+            {inline &&
+              (p.sandbox ? (
+                <ProjectBrowser
+                  site={p.sandbox}
+                  active={index === i}
+                  interact={() => play(false)}
+                />
+              ) : (
+                <ShowcaseDemo p={p} />
+              ))}
           </Panel>
         ))}
       </div>

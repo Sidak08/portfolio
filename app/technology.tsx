@@ -24,6 +24,8 @@ const icons: Record<string, string | LucideIcon> = {
   MediaPipe: Hand,
   npm: Package,
   Hardware: Cpu,
+  "Event planning": ClipboardCheck,
+  Sponsorships: Hand,
   Mentorship: Users,
   Programming: CodeXml,
   "Embedded systems": Cpu,

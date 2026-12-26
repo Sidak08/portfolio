@@ -1,0 +1,11 @@
+{
+  "title": "PredicTurf",
+  "categories": ["Machine Learning", "Hackathons"],
+  "technologies": ["React", "Python", "Flask", "scikit-learn", "NEAR"],
+  "summary": "A prediction market on NEAR where users can compare machine learning forecasts with their own predictions.",
+  "github": "https://github.com/Sidak08/PredicTurf-hawkHacks2024",
+  "sections": {
+    "HawkHacks 2024": "Our team built a React interface for exploring event outcomes. A Flask backend connects the interface to a Python forecasting model trained with scikit-learn."
+  },
+  "scene": { "folder": "predicturf", "accent": "#52f0db" }
+}

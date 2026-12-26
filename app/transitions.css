@@ -110,10 +110,10 @@ main:has(> #home) {
   background: #180e20;
 }
 
-#projects:has(+ #resume) {
+#projects:has(+ #hackathons) {
   padding-bottom: clamp(26px, 3vw, 48px);
 }
-#projects + #resume {
+#hackathons + #resume {
   padding-top: clamp(36px, 4vw, 64px);
 }
 #resume.block::before {
@@ -140,9 +140,57 @@ main:has(> #home) {
       #150f1d44 80%
     );
   }
+  #home ~ .block {
+    --reach: 64px;
+    border-top: 1px solid #efe2ff35;
+    padding-block: 48px;
+  }
+  #home ~ .block > h2 {
+    margin-block: 0 28px;
+    text-align: center;
+  }
+  #about .columns {
+    gap: 24px;
+  }
+  #about .columns > div + div,
+  #skills,
+  #home ~ #projects .archiveHeading {
+    border-top: 1px solid #efe2ff29;
+    padding-top: 36px;
+  }
+  #about .mobileHeading,
+  #home ~ #projects .archiveHeading {
+    display: block;
+    margin: 0 0 22px;
+    color: var(--accent);
+    font: 36px/1 var(--pixel);
+  }
+  #skills {
+    margin-top: 40px;
+    text-align: center;
+  }
   #skills::before {
     background-position: 38% 22%;
-    filter: brightness(1.65);
+    opacity: 0.32;
+  }
+  #experience.block::after {
+    opacity: 0.45;
+  }
+  #experience .row {
+    --job-gap: 36px;
+    gap: 14px;
+  }
+  #home ~ #projects .archiveGrid {
+    gap: 32px;
+  }
+  #contact .links {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 16px;
+    margin-top: 24px;
+  }
+  #contact .links a {
+    padding-block: 12px;
   }
   #resume.block::before {
     background-position:
@@ -173,4 +221,15 @@ main:has(> #home) {
       }
     }
   }
+}
+
+#hackathons,
+nav a[href="/#hackathons"] {
+  --accent: var(--lime);
+}
+#hackathons {
+  --night: #101424;
+}
+#hackathons h2 {
+  text-align: center;
 }

@@ -16,6 +16,7 @@
   --x: 0;
   --y: 0;
   --light: var(--accent);
+  --surface: color-mix(in srgb, var(--light) 11%, #08081b);
   position: relative;
   isolation: isolate;
   border-radius: var(--panel);
@@ -154,7 +155,7 @@
   --gutter: clamp(24px, 3vw, 38px);
   display: block;
   overflow: hidden;
-  background: #100f22;
+  background: var(--surface);
   padding: var(--gutter);
 }
 .vista,
@@ -192,12 +193,15 @@
   background:
     linear-gradient(
       90deg,
-      #100f22 27%,
-      #100f22e8 47%,
-      #100f2280 64%,
+      var(--surface) 27%,
+      color-mix(in srgb, var(--surface) 91%, transparent) 47%,
+      color-mix(in srgb, var(--surface) 50%, transparent) 64%,
       transparent 84%
     ),
-    linear-gradient(transparent 66%, #100f2255);
+    linear-gradient(
+      transparent 66%,
+      color-mix(in srgb, var(--surface) 33%, transparent)
+    );
 }
 .sign {
   right: 0;
@@ -337,23 +341,30 @@
   font-size: clamp(16px, 1.4vw, 18px);
 }
 .projectActions {
-  gap: 0 20px;
-  margin: 14px 0 -10px;
+  gap: 8px;
+  margin: 20px 0 0;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--light) 32%, transparent);
 }
 .projectActions a:not(.row) {
   position: relative;
-  min-height: 44px;
+  min-height: 40px;
+  border-radius: 6px;
+  padding: 0 10px;
+  gap: 5px;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--light) 8%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 52%, transparent);
   color: var(--light);
   font-size: 15px;
-  font-weight: 550;
+  font-weight: 650;
 }
 .projectActions svg {
   width: 16px;
   height: 16px;
 }
-.projectActions a:hover {
-  color: white;
-}
+
 .masthead {
   margin: 24px 0;
 }
@@ -448,9 +459,9 @@ nav a[href="/#resume"] {
   .vista:after {
     background: linear-gradient(
       90deg,
-      #100f22 28%,
-      #100f22dc 58%,
-      #100f2290 71%,
+      var(--surface) 28%,
+      color-mix(in srgb, var(--surface) 86%, transparent) 58%,
+      color-mix(in srgb, var(--surface) 56%, transparent) 71%,
       transparent 87%
     );
   }
@@ -470,7 +481,7 @@ nav a[href="/#resume"] {
     object-position: 50% 44%;
   }
   .vista:after {
-    background: linear-gradient(transparent 20%, #100f22 99%);
+    background: linear-gradient(transparent 20%, var(--surface) 99%);
   }
   .sign {
     width: 100%;
@@ -490,8 +501,7 @@ nav a[href="/#resume"] {
     width: 0.7em;
     height: 0.7em;
   }
-  .stack,
-  .projectActions {
+  .stack {
     column-gap: 14px;
   }
   .stack {
@@ -519,12 +529,26 @@ nav a[href="/#resume"] {
     margin: 0;
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .resumeIntro {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  #resume h2 {
+    font-size: clamp(40px, 12vw, 56px);
   }
   .resumeLinks {
-    justify-content: center;
+    display: contents;
+  }
+  .resumeLinks .emailResume {
+    grid-area: 1 / 2;
+    white-space: nowrap;
+  }
+  .resumeLinks a {
+    justify-self: start;
+  }
+  .resumeLinks a:last-of-type {
+    justify-self: center;
   }
 }
 
@@ -567,7 +591,7 @@ nav a[href="/#resume"] {
   font-size: 13px;
 }
 .archiveGrid .projectActions {
-  margin-top: 9px;
+  margin-top: 18px;
 }
 .archiveGrid .projectActions a:not(.row) {
   font-size: 14px;
@@ -589,19 +613,6 @@ nav a[href="/#resume"] {
   }
   .archiveGrid :is(.compact, .portrait) {
     grid-column: span 5;
-  }
-  /* Paired tiles share a center. Read the left tile first, then the right.
-     The narrow gap prevents both zones intersecting on fractional pixels. */
-  .archiveGrid :is(.half, .compact, .panorama) [data-midpoint] {
-    top: 12%;
-    height: 40%;
-    transform: none;
-  }
-  .archiveGrid
-    :is(.half + .half, .panorama + .compact, .compact + .panorama)
-    [data-midpoint] {
-    top: calc(52% + 4px);
-    height: 36%;
   }
   .archiveGrid .portrait {
     grid-row: span 2;
@@ -638,12 +649,13 @@ nav a[href="/#resume"] {
   .archiveGrid .project:not(.landscape, .full) .vista:after {
     background: linear-gradient(
       transparent,
-      #100f2250 calc(var(--art-height) - 72px),
-      #100f22 calc(var(--art-height) + 38px)
+      color-mix(in srgb, var(--surface) 31%, transparent)
+        calc(var(--art-height) - 72px),
+      var(--surface) calc(var(--art-height) + 38px)
     );
   }
   .archiveGrid .project.portrait .vista:after {
-    background: linear-gradient(transparent 22%, #100f22 62%);
+    background: linear-gradient(transparent 22%, var(--surface) 62%);
   }
   .archiveGrid .project:not(.landscape, .full) .sign {
     width: 100%;
@@ -670,23 +682,69 @@ nav a[href="/#resume"] {
   }
   .archiveGrid :is(.landscape, .full) .vista:after {
     background:
-      linear-gradient(90deg, #100f22 25%, #100f22de 55%, transparent 93%),
-      linear-gradient(transparent 39%, #100f22eb 83%);
+      linear-gradient(
+        90deg,
+        var(--surface) 25%,
+        color-mix(in srgb, var(--surface) 87%, transparent) 55%,
+        transparent 93%
+      ),
+      linear-gradient(
+        transparent 39%,
+        color-mix(in srgb, var(--surface) 92%, transparent) 83%
+      );
   }
 }
-.projectActions a.launchDemo:not(.row) {
+.projectActions a.projectButton:not(.row) {
   background: var(--light);
   color: #0e101e;
-  padding: 0 13px;
-  min-height: 38px;
-  border-radius: 6px;
-  font-weight: 650;
+  box-shadow: none;
 }
-.projectActions a.launchDemo:hover {
+.projectActions a:not(.row):is(:hover, :focus-visible) {
   background: white;
+  color: #0e101e;
   text-decoration: none;
-  transform: translateY(-2px);
+  box-shadow: none;
 }
-.projectActions:has(.launchDemo) {
-  row-gap: 5px;
+@media (max-width: 700px) {
+  .projectActions a:not(.row) {
+    padding-inline: 8px;
+    min-height: 44px;
+  }
+}
+
+#experience .row h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+#experience .row h3 img {
+  flex: none;
+  width: clamp(40px, 6vw, 48px);
+  height: auto;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+#resume .resumeLinks .emailResume {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 62%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font: 600 15px/1 "Geist Variable", sans-serif;
+}
+#resume .resumeLinks .emailResume svg {
+  width: 17px;
+  height: 17px;
+}
+#resume .resumeLinks .emailResume:hover:not(:disabled) {
+  background: var(--accent);
+  color: #10101d;
+  text-decoration: none;
 }

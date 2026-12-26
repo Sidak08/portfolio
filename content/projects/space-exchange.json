@@ -1,0 +1,11 @@
+{
+  "title": "Space Exchange",
+  "categories": ["Hackathons", "Machine Learning"],
+  "technologies": ["React", "Node.js", "Express.js", "MongoDB"],
+  "summary": "An open science marketplace that uses machine learning to match researchers with relevant projects.",
+  "github": "https://github.com/Sidak08/space-exchange",
+  "sections": {
+    "NASA Space Apps": "Our team built this winning hackathon project to help people discover open science collaborations. The React interface connects to an Express API backed by MongoDB."
+  },
+  "scene": { "folder": "space-exchange", "accent": "#b5acff" }
+}

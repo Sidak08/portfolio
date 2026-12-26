@@ -1,3 +1,5 @@
+import Image from "next/image";
+import EmailResume from "./email-resume";
 import { Stack } from "./technology";
 import { Panel } from "./panels";
 import { FileText, ArrowUpRight } from "lucide-react";
@@ -12,6 +14,7 @@ import {
   github,
   linkedin,
 } from "../content/profile";
+import Hackathons from "./hackathons";
 import { projects } from "../content/data";
 import { Archive, Clipboard, ExperienceSection } from "./controls";
 export function Study() {
@@ -42,7 +45,10 @@ export function Work({ print = false }: { print?: boolean }) {
         <span>{j.location}</span>
       </small>
       <div>
-        <h3>{j.company}</h3>
+        <h3>
+          {!print && <Image src={j.logo} alt="" width={48} height={48} />}
+          {j.company}
+        </h3>
         <strong>{j.role}</strong>
         <p>{j.description}</p>
         {print ? (
@@ -78,6 +84,11 @@ export default function Sections() {
         <h2>About me</h2>
         <div className="columns">
           <div>
+            <p className="mobileBio" hidden>
+              I’m Sidak, a Computer Science student at the University of
+              Toronto. I build web apps, test AI coding agents and teach
+              robotics.
+            </p>
             <p>
               I’m Sidak, a Computer Science student at the University of
               Toronto. I started teaching myself to program in Grade 10. Since
@@ -92,6 +103,9 @@ export default function Sections() {
             </p>
           </div>
           <div>
+            <h3 className="mobileHeading" hidden>
+              Education
+            </h3>
             <Study />
           </div>
         </div>
@@ -102,6 +116,7 @@ export default function Sections() {
         <Work />
       </ExperienceSection>
       <Gallery />
+      <Hackathons />
       <ResumeSection />
       <section id="contact" className="block">
         <h2>Get in touch</h2>
@@ -133,6 +148,7 @@ function ResumeSection() {
             Open PDF <ArrowUpRight aria-hidden />
           </a>
           <a href="/resume">Text version</a>
+          <EmailResume email={email} resume={resume} />
         </div>
       </div>
       <div className="document">

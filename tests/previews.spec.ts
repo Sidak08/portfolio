@@ -3,22 +3,25 @@ import { test, expect } from "@playwright/test";
 for (const width of [390, 1440]) {
   test(
     "embedded restaurant storefront, local checkout and kitchen " + width,
-    async ({ page }) => {
+    async ({ page, baseURL }) => {
       const errors: string[] = [];
       page.on("pageerror", (err) => errors.push(err.message));
       page.on("request", (req) => {
         if (
           req.url().includes("/api/") ||
           req.method() === "POST" ||
-          !req.url().startsWith("http://localhost:3202/")
+          !req.url().startsWith(baseURL + "/")
         )
           errors.push(req.url());
       });
       await page.setViewportSize({ width, height: 844 });
       await page.goto("/#projects");
       await page.getByLabel("Next featured project").click();
-      const active = page.locator(".bill .slide:not([inert])"),
-        frame = active.frameLocator("iframe");
+      const slide = page.locator(".bill .slide:not([inert])");
+      if (width === 390)
+        await slide.getByRole("link", { name: /Try live/ }).click();
+      const active = width === 390 ? page.locator(".demoWindow") : slide;
+      const frame = active.frameLocator("iframe");
       const bag = frame.locator("#site-cart-trigger .cart-count");
       const home = frame.locator(".hero-actions");
       await expect(home).toBeVisible();
@@ -50,10 +53,12 @@ for (const width of [390, 1440]) {
       await frame.getByText("Daal Tadka", { exact: true }).first().click();
       await frame.getByRole("button", { name: /Add to Cart/ }).click();
       await expect(bag).toHaveText("1");
-      await active.getByLabel("Expand preview").click();
-      await expect(page.locator(".projectBrowser:modal")).toBeVisible();
-      await page.goBack();
-      await expect(page.locator(".projectBrowser:modal")).toHaveCount(0);
+      if (width === 1440) {
+        await active.getByLabel("Expand preview").click();
+        await expect(page.locator(".projectBrowser:modal")).toBeVisible();
+        await page.goBack();
+        await expect(page.locator(".projectBrowser:modal")).toHaveCount(0);
+      }
       await expect(bag).toHaveText("1");
       await frame.locator("#site-cart-trigger").click();
       await frame.getByText(/View cart & checkout/).click();
@@ -72,7 +77,9 @@ for (const width of [390, 1440]) {
       await expect(
         frame.getByText("Your order is being prepared"),
       ).toBeVisible();
-      await active.getByLabel("Reset preview").click();
+      await active
+        .getByLabel(width === 390 ? "Reset demo" : "Reset preview")
+        .click();
       await expect(home).toBeVisible();
       await expect(bag).toHaveText("0");
       expect(errors).toEqual([]);
@@ -81,13 +88,16 @@ for (const width of [390, 1440]) {
   test(
     "RSVP opens with a populated editable room and takes a demo booking " +
       width,
-    async ({ page }) => {
+    async ({ page, baseURL }) => {
       const errors: string[] = [];
       page.on("pageerror", (err) => errors.push(err.message));
       await page.setViewportSize({ width, height: 844 });
       await page.goto("/#projects");
-      const active = page.locator(".bill .slide:not([inert])"),
-        frame = active.frameLocator("iframe");
+      const slide = page.locator(".bill .slide:not([inert])");
+      if (width === 390)
+        await slide.getByRole("link", { name: /Try live/ }).click();
+      const active = width === 390 ? page.locator(".demoWindow") : slide;
+      const frame = active.frameLocator("iframe");
       const canvas = frame.locator("canvas");
       await expect(canvas).toBeVisible();
       await expect(
@@ -141,12 +151,14 @@ for (const width of [390, 1440]) {
       await frame.getByText("Move with arrow keys").press("ArrowRight");
       await expect(xy).toContainText("X: 203");
       await picker.selectOption("");
-      await active.getByLabel("Expand preview").click();
-      await expect(
-        frame.getByText("Edit Layout", { exact: true }),
-      ).toBeAttached();
-      await page.keyboard.press("Escape");
-      await expect(page.locator(".projectBrowser:modal")).toHaveCount(0);
+      if (width === 1440) {
+        await active.getByLabel("Expand preview").click();
+        await expect(
+          frame.getByText("Edit Layout", { exact: true }),
+        ).toBeAttached();
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".projectBrowser:modal")).toHaveCount(0);
+      }
       await frame.getByLabel("Reservations", { exact: true }).click();
       await expect(
         frame.locator(".upComingReserveDiv .timeSlotDiv"),

@@ -200,8 +200,8 @@ test("featured rotation, manual controls and independent parallax layers", async
   await expect(selected.locator("h3")).toHaveText(projects[0].title);
   for (const [label, href] of [
     ["GitHub", projects[0].github],
-    ["Video demo", projects[0].demo],
-    ["Try it", projects[0].live],
+    ["Video", projects[0].demo],
+    ["Try live", projects[0].live],
   ] as const) {
     await expect(selected.getByText(label)).toHaveAttribute("href", href!);
   }
@@ -232,23 +232,14 @@ test("archive spacing, complete icon sets, swipe and resume preview", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#projects");
   const bill = page.locator(".bill");
-  // Firefox desktop does not expose the Touch constructor.
-  await bill.evaluate((el) => {
-    const point = (clientX: number) => ({
-      identifier: 0,
-      clientX,
-      clientY: 160,
-    });
-    el.dispatchEvent(
-      Object.assign(new Event("touchstart", { bubbles: true }), {
-        touches: [point(280)],
-      }),
-    );
-    el.dispatchEvent(
-      Object.assign(new Event("touchend", { bubbles: true }), {
-        changedTouches: [point(40)],
-      }),
-    );
+  await expect(page.locator(".archiveBar .filters")).toBeHidden();
+  await expect(page.locator("#search")).toBeVisible();
+  const peek = bill.locator(".slide:not([inert]) + .slide");
+  await expect(peek).toBeInViewport();
+  await expect(peek).toHaveAttribute("inert", "");
+  // Synthetic touch events don't trigger native browser scrolling.
+  await bill.locator(".slides").evaluate((track) => {
+    track.scrollTo({ left: track.clientWidth * 0.75, behavior: "instant" });
   });
   await expect(bill).toHaveAttribute("data-project", projects[1].slug);
   for (const id of ["experience", "projects"]) {
@@ -294,7 +285,9 @@ test("archive spacing, complete icon sets, swipe and resume preview", async ({
     "/credits.txt",
   );
   await page.getByLabel("Menu").click();
-  await page.getByRole("button", { name: "Commands" }).click();
+  await expect(page.locator("nav").getByText("Commands")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+k");
   await expect(
     page.getByRole("button", { name: "Toggle animations" }),
   ).toBeVisible();

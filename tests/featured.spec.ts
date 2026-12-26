@@ -81,7 +81,7 @@ test("featured previews work locally and manual selection stops rotation", async
   await expect(bill.getByLabel("Play featured projects")).toBeVisible();
   await expect(bill.locator(".progress")).toHaveCount(0);
 });
-test("narrow picker keeps project text and controls clear of previews", async ({
+test("mobile featured demos stay closed until launched and return to the same card", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -95,19 +95,21 @@ test("narrow picker keeps project text and controls clear of previews", async ({
     for (let i = 0; i < count; i++) {
       await select.selectOption(String(i));
       await expect(active).toHaveCount(1);
-      const story = await active.locator(".featureStory p").boundingBox();
-      const demo = await active
-        .locator(".showcaseDemo,.browserSpace")
-        .boundingBox();
-      if (!demo) continue;
-      expect(demo.y).toBeGreaterThan(story!.y + story!.height);
-      expect(
-        await active
-          .locator(".showcaseDemo,.browserSpace")
-          .evaluate((el) => el.scrollWidth <= el.clientWidth),
-      ).toBe(true);
-      expect(demo.x).toBeGreaterThanOrEqual(0);
-      expect(demo.x + demo.width).toBeLessThanOrEqual(width);
+      await expect(
+        bill.locator(".showcaseDemo,.browserSpace,iframe"),
+      ).toHaveCount(0);
+      const launch = active.getByRole("link", { name: /Try live/ });
+      const modal = page.locator(".demoWindow");
+      await expect(modal).toHaveCount(0);
+      await launch.click();
+      await expect(modal).toBeVisible();
+      await expect(
+        modal.locator("iframe, .statusPreview, .demoApp").first(),
+      ).toBeVisible();
+      await modal.getByLabel("Close demo").click();
+      await expect(modal).toHaveCount(0);
+      await expect(launch).toBeFocused();
+      await expect(select).toHaveValue(String(i));
     }
   }
 });

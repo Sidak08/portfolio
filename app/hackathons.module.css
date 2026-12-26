@@ -1,0 +1,322 @@
+.timeline {
+  --size: 92px;
+}
+.timeline [data-status="Won"] {
+  --tone: var(--gold);
+}
+.timeline [data-status="Hosted"] {
+  --tone: var(--violet);
+}
+.timeline [data-status="Attended"] {
+  --tone: var(--sky);
+}
+.totals,
+.totals span,
+.meta,
+.meta span,
+.links,
+.links a,
+.stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1020px;
+  margin: 0 auto 48px;
+  gap: 12px;
+}
+.heading h2 {
+  color: var(--accent);
+  text-shadow: 0 4px #314537;
+  margin: 0;
+  font-size: clamp(50px, 8.7vw, 108px);
+}
+.totals {
+  gap: clamp(14px, 2vw, 30px);
+}
+.totals span,
+.meta span,
+.stats strong,
+.marker {
+  color: var(--tone);
+}
+.totals b {
+  font: 34px/1 var(--pixel);
+}
+.timeline ol {
+  max-width: 1020px;
+  margin: auto;
+  padding: 0;
+  list-style: none;
+}
+.timeline li {
+  display: grid;
+  grid-template-columns: var(--size) minmax(225px, 30%) 1fr;
+  gap: 24px;
+  position: relative;
+  padding-bottom: 42px;
+}
+.timeline li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset: var(--size) auto 0 calc(var(--size) / 2 - 1px);
+  width: 2px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--tone) 55%, transparent),
+    #414563
+  );
+}
+.marker {
+  width: var(--size);
+  height: var(--size);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--tone) 65%, transparent);
+  background: #15192f;
+}
+.marker img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+}
+.marker .roundLogo {
+  width: 94%;
+  height: 94%;
+  border-radius: 50%;
+}
+.marker img[src*="ching"],
+.marker img[src*="hawk"] {
+  background: white;
+  border-radius: 50%;
+  padding: 4px;
+}
+.timeline li:is([data-status="Won"], [data-status="Hosted"]) .meta span {
+  font-size: clamp(21px, 2vw, 25px);
+  font-weight: 750;
+  gap: 8px;
+}
+.totals span:is([data-status="Won"], [data-status="Hosted"]) {
+  font-size: 18px;
+  font-weight: 700;
+}
+.meta span {
+  font-size: 14px;
+  font-weight: 600;
+  gap: 5px;
+}
+.timeline h3 {
+  margin: 8px 0 0;
+  text-wrap: balance;
+}
+.timeline h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #fff;
+  margin: 0;
+  font-size: 22px;
+}
+.story p {
+  color: #dedee0;
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 6px 0;
+}
+.stats {
+  gap: 4px 18px;
+  margin-top: 12px;
+}
+.stats strong {
+  font-size: 17px;
+}
+.links {
+  gap: 0 20px;
+}
+.links a:not(.row) {
+  --accent: var(--tone);
+  font-size: 15px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.links svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 850px) {
+  .timeline {
+    --size: 68px;
+  }
+  .timeline li {
+    grid-template-columns: var(--size) 1fr;
+    gap: 14px;
+  }
+  .story {
+    grid-column: 2;
+  }
+  .heading {
+    margin-bottom: 36px;
+  }
+  .totals {
+    font-size: 14px;
+  }
+  .totals span {
+    gap: 4px;
+  }
+  .totals svg {
+    display: none;
+  }
+  .links {
+    column-gap: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .timeline {
+    --size: 56px;
+  }
+  .timeline li {
+    column-gap: 10px;
+  }
+}
+
+/* Align the triangle’s visual center with the timeline. */
+.marker .starterLogo {
+  translate: 11% 0;
+}
+.timeline li:is([data-centered], [data-pointed]) .marker {
+  border-color: var(--tone);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--tone) 38%, transparent);
+}
+.timeline li:is([data-centered], [data-pointed]) h3 {
+  color: var(--tone);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(body:not(.paused)) .timeline .marker {
+    transition:
+      scale 180ms ease-out,
+      box-shadow 180ms,
+      border-color 180ms;
+  }
+  :global(body:not(.paused))
+    .timeline
+    li:is([data-centered], [data-pointed])
+    .marker {
+    scale: 1.07;
+  }
+}
+
+.timeline h4 svg {
+  flex: none;
+}
+@media (max-width: 850px) {
+  .story {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 700px) {
+  .heading {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .heading h2 {
+    font-size: clamp(46px, 13vw, 66px);
+  }
+  .totals {
+    gap: clamp(10px, 4vw, 26px);
+  }
+  .totals span:is([data-status]) {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .totals svg {
+    display: block;
+    width: 15px;
+  }
+  .totals b {
+    font-size: 24px;
+  }
+}
+@media (max-width: 359px) {
+  .totals svg { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(body:not(.paused)) .timeline {
+    & h3 {
+      transition: color 250ms;
+    }
+    & h4 svg {
+      transition: transform 280ms ease-out;
+    }
+    & li:is([data-centered], [data-pointed]) h4 svg {
+      transform: scale(1.12);
+    }
+    /* The center of the viewport draws and erases each connector as
+       the page moves. The unfilled rail remains visible underneath. */
+    @supports (animation-timeline: view()) {
+      & li:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        inset: var(--size) auto 0 calc(var(--size) / 2 - 1px);
+        width: 2px;
+        background: var(--tone);
+        box-shadow: 0 0 8px var(--tone);
+        transform-origin: top;
+        animation: trace linear both;
+        animation-timeline: view(block 49.99% 49.99%);
+      }
+    }
+    & .links svg {
+      transition: translate 180ms;
+    }
+    & .links a:is(:hover, :focus-visible) svg {
+      translate: 2px -2px;
+    }
+  }
+}
+@keyframes trace {
+  from {
+    scale: 1 0;
+    opacity: 0.2;
+  }
+  to {
+    scale: 1 1;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(body:not(.paused)) .totals span {
+    transition: translate 200ms ease-out;
+  }
+  :global(body:not(.paused)) .totals span:hover {
+    translate: 0 -3px;
+  }
+  @supports (animation-timeline: view()) {
+    :global(body:not(.paused)) .totals span {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 18%;
+    }
+    :global(body:not(.paused)) .totals span:nth-child(2) {
+      animation-range: entry 0% cover 22%;
+    }
+    :global(body:not(.paused)) .totals span:nth-child(3) {
+      animation-range: entry 0% cover 26%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(15px);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

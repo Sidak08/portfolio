@@ -5,6 +5,7 @@ export const resume: string = "/documents/resume.pdf",
 export const jobs = [
   [
     "Data Annotation",
+    "/employers/data-annotation.png",
     "Full-Stack Software Engineer",
     "Remote",
     "I test how AI coding agents handle deployments, service orchestration and clock synchronization across multiple services. I build reproducible tests for failures and review authorization policies in Cerbos.",
@@ -12,6 +13,7 @@ export const jobs = [
   ],
   [
     "Heart of India",
+    "/previews/heart-of-india/heart-of-india-logo.png",
     "Full-Stack Web Developer",
     "Brampton, ON",
     "I built and deployed a pickup ordering system for around 80 menu items. Customers can customize dishes, sync carts and track guest orders privately. Staff manage orders from a secure dashboard with push notifications. I wrote 38 automated tests and 73 cross-browser Playwright scenarios.",
@@ -19,19 +21,49 @@ export const jobs = [
   ],
   [
     "Snapology of Halton-Mississauga",
+    "/employers/snapology.png",
     "Robotics Instructor",
     "Mississauga, ON",
     "I coach students through designing, programming and demonstrating working robots. When a build fails, we isolate hardware and software faults together. I adapt how I explain control systems to each group’s age and experience.",
     "Robotics · Embedded systems · Programming · Control systems",
   ],
-].map(([company, role, location, description, tools]) => ({
-  company,
-  role,
-  location,
-  description,
-  tools,
-  period: "2026 – Present",
-}));
+  [
+    "Scrapyard Brampton",
+    "/employers/scrapyard.png",
+    "Founder & Host",
+    "Brampton, ON",
+    "I organized and hosted a hackathon for more than 70 high school students. I secured over $20,000 in sponsorships and helped students build hardware and software projects with mentors.",
+    "Event planning · Sponsorships · Mentorship",
+    "March 2025",
+  ],
+  [
+    "Counterspell Toronto",
+    "/hackathons/counter.webp",
+    "Organizer & Co-host",
+    "Toronto, ON",
+    "I helped organize and host Counterspell Toronto, a game jam for high school students. I built the sponsor page and improved the event website’s layout on mobile devices.",
+    "Event planning · JavaScript · CSS",
+    "November 2024",
+  ],
+].map(
+  ([
+    company,
+    logo,
+    role,
+    location,
+    description,
+    tools,
+    period = "2026 – Present",
+  ]) => ({
+    company,
+    logo,
+    role,
+    location,
+    description,
+    tools,
+    period,
+  }),
+);
 export const education = [
   [
     "University of Toronto",

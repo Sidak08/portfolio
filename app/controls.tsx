@@ -33,6 +33,15 @@ export function Print() {
     </button>
   );
 }
+export function HackathonList({ children }: { children: React.ReactNode }) {
+  const root = usePanelCenter<HTMLOListElement>();
+  return (
+    <ol ref={root} data-scroll-list>
+      {children}
+    </ol>
+  );
+}
+
 export function ExperienceSection({ children }: { children: React.ReactNode }) {
   const root = usePanelCenter<HTMLElement>();
   return (

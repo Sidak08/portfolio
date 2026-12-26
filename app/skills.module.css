@@ -156,3 +156,25 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+@media (max-width: 700px) {
+  .controls {
+    margin-inline: var(--gutter);
+    gap: 0;
+  }
+  :global(#about) .controls h3:global(.mobileHeading) {
+    margin: 0 auto 0 0;
+  }
+  .controls .toggle {
+    margin-right: 4px;
+    gap: 5px;
+  }
+}
+@media (max-width: 359px) {
+  .controls .toggle svg {
+    display: none;
+  }
+  .controls button {
+    width: 40px;
+  }
+}

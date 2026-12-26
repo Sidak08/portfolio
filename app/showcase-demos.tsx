@@ -103,16 +103,19 @@ function StatusBar() {
     </section>
   );
 }
+export function StatusBarDemo() {
+  return (
+    <div className="showcaseDemo">
+      <StatusBar />
+    </div>
+  );
+}
 const interactions = {
-  "status-bar": StatusBar,
+  "status-bar": StatusBarDemo,
 };
 export function ShowcaseDemo({ p }: { p: Project }) {
   const name = p.showcase?.interaction;
   if (!name) return null;
   const Demo = interactions[name];
-  return (
-    <div className="showcaseDemo">
-      <Demo />
-    </div>
-  );
+  return <Demo />;
 }

@@ -187,6 +187,7 @@ export default function SkillsCarousel() {
       }}
     >
       <div className={styles.controls}>
+        <h3 className="mobileHeading" hidden>Skills</h3>
         <button
           onClick={() => expand(!expanded)}
           className={styles.toggle}

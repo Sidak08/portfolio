@@ -1,6 +1,6 @@
 "use client";
 import type { CSSProperties, ReactNode } from "react";
-import { ArrowUpRight, ExternalLink, Play, Package } from "lucide-react";
+import { ArrowUpRight, Video, Play, Package } from "lucide-react";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import type { Project } from "../content/data";
 import type { Shape } from "./archive-layout";
@@ -60,7 +60,7 @@ export function Panel({
             />
           ))}
           <div className="sign">
-            <i style={{ maskImage: "url(" + path + "sign.svg)" }} />
+            <i style={{ maskImage: `url(${path}sign.svg)` }} />
           </div>
         </div>
       )}
@@ -71,24 +71,33 @@ export function Panel({
 export function ProjectActions({
   p,
   embedded = false,
+  featured = false,
 }: {
   p: Project;
   embedded?: boolean;
+  featured?: boolean;
 }) {
-  const restaurant = p.sandbox === "heart-of-india";
-  const launchLabel = restaurant ? "Explore site" : "Try demo";
-  const liveLabel = restaurant ? "Live website" : "Try it live";
-  if (!p.sandbox && !p.github && !p.live && !p.npm && !p.demo) return null;
+  const demo = p.sandbox ?? (featured ? p.showcase?.interaction : undefined);
+  const openDemo = demo && !embedded;
+  const tryHref = openDemo ? "#demo/" + demo : p.live;
+  if (!tryHref && !p.github && !p.npm && !p.demo) return null;
   return (
     <div className="projectActions">
-      {p.sandbox && !embedded && (
+      {tryHref && (
         <a
-          className="launchDemo"
-          href={"#demo/" + p.sandbox}
-          aria-haspopup="dialog"
-          aria-label={launchLabel + " for " + p.title}
+          className={openDemo ? "projectButton launchDemo" : "projectButton"}
+          href={tryHref}
+          aria-haspopup={openDemo ? "dialog" : undefined}
+          aria-label={"Try live · " + p.title}
           onClick={(e) => {
-            if (e.button || e.metaKey || e.shiftKey || e.ctrlKey || e.altKey)
+            if (
+              !openDemo ||
+              e.button ||
+              e.metaKey ||
+              e.shiftKey ||
+              e.ctrlKey ||
+              e.altKey
+            )
               return;
             e.preventDefault();
             e.currentTarget.focus({ preventScroll: true });
@@ -96,7 +105,7 @@ export function ProjectActions({
             window.dispatchEvent(new Event("open-demo"));
           }}
         >
-          <Play aria-hidden fill="currentColor" /> {launchLabel}
+          <Play aria-hidden fill="currentColor" /> Try live
         </a>
       )}
       {p.github && (
@@ -113,15 +122,9 @@ export function ProjectActions({
         </a>
       )}
       {p.demo && (
-        <a href={p.demo} aria-label={"Video demo for " + p.title}>
-          <Play aria-hidden />
-          Video demo
-        </a>
-      )}
-      {p.live && (
-        <a href={p.live} aria-label={liveLabel + " · " + p.title}>
-          <ExternalLink aria-hidden />
-          {liveLabel}
+        <a href={p.demo} aria-label={"Video for " + p.title}>
+          <Video aria-hidden />
+          Video
         </a>
       )}
       {p.npm && (
@@ -147,7 +150,6 @@ export function ProjectPanel({
       scene={p.scene}
       className={"project " + (detail ? "masthead" : "row " + shape)}
     >
-      {!detail && <i data-midpoint aria-hidden />}
       <div className="description">
         <small>
           {detail

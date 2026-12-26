@@ -12,7 +12,7 @@ export function archiveShapes(count: number): Shape[] {
     else shapes.push("portrait", "landscape", "landscape");
     count -= 3;
     flipped = !flipped;
-    if (count === 5 || count >= 8) {
+    if (count === 5 || count >= 7) {
       shapes.push("half", "half");
       count -= 2;
     }

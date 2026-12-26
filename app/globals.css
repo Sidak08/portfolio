@@ -1088,3 +1088,23 @@ dialog {
 html:has(#terminal-intro[open]) {
   overflow: hidden;
 }
+
+@media (max-width: 700px) {
+  nav.show button.mobile,
+  #about .mobileBio ~ p,
+  #about .columns > div:last-child > p,
+  #projects .archiveBar .filters {
+    display: none;
+  }
+  #about .mobileBio {
+    display: block;
+    margin: 0;
+  }
+  #about .columns article {
+    margin-bottom: 20px;
+  }
+  #about .columns article:last-of-type,
+  #about .columns article p:last-child {
+    margin-bottom: 0;
+  }
+}

@@ -14,6 +14,9 @@ import { LoadBoundary } from "./load-boundary";
 import "./window.css";
 
 const apps = {
+  "status-bar": lazy(() =>
+    import("../showcase-demos").then((m) => ({ default: m.StatusBarDemo })),
+  ),
   reservations: lazy(() => import("./reservation")),
   emnist: lazy(() => import("./classifier")),
   "heart-of-india": lazy(() => import("./restaurant")),
@@ -80,7 +83,11 @@ export default function DemoHost({ projects }: { projects: Entry[] }) {
   ) : null;
 }
 function DemoWindow({ project, close }: { project: Entry; close: () => void }) {
-  const [original, showOriginal] = useState(project.id !== "emnist");
+  const site =
+    project.id === "reservations" || project.id === "heart-of-india"
+      ? project.id
+      : null;
+  const [original, showOriginal] = useState(!!site);
   const [run, reset] = useState(0),
     [big, expand] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null),
@@ -159,7 +166,7 @@ function DemoWindow({ project, close }: { project: Entry; close: () => void }) {
           <X />
         </button>
       </div>
-      {project.id !== "emnist" && (
+      {site && (
         <div className="previewModes">
           <button aria-pressed={original} onClick={() => showOriginal(true)}>
             {project.id === "heart-of-india" ? "Full website" : "Original app"}
@@ -185,8 +192,8 @@ function DemoWindow({ project, close }: { project: Entry; close: () => void }) {
               </p>
             }
           >
-            {original && project.id !== "emnist" ? (
-              <PreviewFrame site={project.id} escape={close} />
+            {original && site ? (
+              <PreviewFrame site={site} escape={close} />
             ) : (
               <App />
             )}

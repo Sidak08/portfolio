@@ -20,11 +20,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <main id="main">{children}</main>
         </Header>
         <DemoHost
-          projects={projects.flatMap((p) =>
-            p.sandbox
-              ? [{ id: p.sandbox, title: p.title, scene: p.scene }]
-              : [],
-          )}
+          projects={projects.flatMap((p) => {
+            const id = p.sandbox ?? p.showcase?.interaction;
+            return id ? [{ id, title: p.title, scene: p.scene }] : [];
+          })}
         />
       </body>
     </html>
