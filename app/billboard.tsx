@@ -29,6 +29,7 @@ export default function Billboard({ items }: { items: Project[] }) {
   const track = useRef<HTMLDivElement>(null);
   const previousIndex = useRef<number | null>(0);
   const count = items.length;
+  const [pickerIndex, setPickerIndex] = useState(0);
   // Wait for the viewport before mounting any interactive preview.
   const [inline, setInline] = useState(false);
   useEffect(() => {
@@ -39,7 +40,8 @@ export default function Billboard({ items }: { items: Project[] }) {
     return () => desktop.removeEventListener("change", sync);
   }, []);
   // Let the browser handle touch inertia, direction changes and snapping.
-  // Only synchronize React after scrolling settles, never during a drag.
+  // The picker follows the nearest card. Commit the slide only after snapping
+  // so a title change never triggers scrollTo during a drag.
   useEffect(() => {
     const node = track.current;
     if (!node || !count) return;
@@ -57,6 +59,7 @@ export default function Billboard({ items }: { items: Project[] }) {
       node.scrollTo({ left: target });
     // Equal-width cards let us paint progress directly from native scroll,
     // including partial swipes, without waiting for the snap to finish.
+    let displayed = -1;
     const paintProgress = () => {
       const bar = progress.current;
       if (!bar) return;
@@ -65,6 +68,10 @@ export default function Billboard({ items }: { items: Project[] }) {
         range > 0 ? Math.min(1, Math.max(0, node.scrollLeft / range)) : 0;
       const position = fraction * (count - 1);
       const nearest = Math.round(position);
+      if (nearest !== displayed) {
+        displayed = nearest;
+        setPickerIndex(nearest);
+      }
       const offset = Math.abs(position - nearest) < 0.004 ? nearest : position;
       const left = Math.floor(offset);
       const right = Math.ceil(offset);
@@ -162,11 +169,11 @@ export default function Billboard({ items }: { items: Project[] }) {
   if (!count) return null;
   function pick(i: number) {
     play(false);
+    setPickerIndex(i);
     set(i);
   }
   function step(direction: number) {
-    play(false);
-    set((i) => (i + direction + count) % count);
+    pick(((inline ? index : pickerIndex) + direction + count) % count);
   }
   return (
     <div
@@ -267,11 +274,13 @@ export default function Billboard({ items }: { items: Project[] }) {
         </div>
         <div
           className="compactPicker"
-          style={{ "--ink": items[index].scene?.accent } as React.CSSProperties}
+          style={
+            { "--ink": items[pickerIndex].scene?.accent } as React.CSSProperties
+          }
         >
           <select
             aria-label="Featured project"
-            value={index}
+            value={pickerIndex}
             onPointerDown={() => play(false)}
             onChange={(e) => pick(Number(e.currentTarget.value))}
           >
