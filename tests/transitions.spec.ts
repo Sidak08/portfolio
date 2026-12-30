@@ -91,3 +91,35 @@ test("street depth follows pointer and scroll without moving the interface", asy
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(layers.last()).toHaveCSS("transform", "none");
 });
+
+test.describe("touch scrolling", () => {
+  test.use({
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "no-preference",
+  });
+  test("keeps all three street layers aligned with scroll and honors pause", async ({
+    page,
+  }) => {
+    await page.goto("/#home");
+    await page.evaluate(() =>
+      window.scrollTo({ top: 300, behavior: "instant" }),
+    );
+    const layers = page.locator(".scene i");
+    await expect
+      .poll(() =>
+        layers.evaluateAll((nodes) =>
+          nodes.map((node) =>
+            Math.round(new DOMMatrix(getComputedStyle(node).transform).m42),
+          ),
+        ),
+      )
+      .toEqual([186, 102, 12]);
+    await expect(page.locator(".project .sign").first()).toHaveCSS(
+      "filter",
+      "none",
+    );
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(layers.first()).toHaveCSS("transform", "none");
+  });
+});

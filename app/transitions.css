@@ -238,3 +238,17 @@ nav a[href="/#hackathons"] {
   display: inline-block;
   vertical-align: -0.14em;
 }
+
+@supports (animation-timeline: scroll(root)) and (animation-range: 0px 150svh) {
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    body:not(.paused) .scene i {
+      animation: street-depth linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 150svh;
+    }
+    @keyframes street-depth {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(0, var(--travel), 0); }
+    }
+  }
+}

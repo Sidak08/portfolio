@@ -748,3 +748,30 @@ nav a[href="/#resume"] {
   color: #10101d;
   text-decoration: none;
 }
+
+/* Keep the glow separate from the moving mask so scrolling never blurs
+   a card-wide surface or repaints the icon colour on every frame. */
+@media (pointer: coarse) {
+  .sign {
+    filter: none;
+  }
+  .sign::before {
+    content: "";
+    position: absolute;
+    width: 136px;
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, var(--light), transparent);
+    opacity: 0.36;
+  }
+  .sign i {
+    transition: transform 0.4s ease-out;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sign::before {
+      transition: opacity 0.32s ease-out;
+    }
+    body:not(.paused) :is(.project, .slide):is([data-centered], :focus-within):not([inert]) .sign::before {
+      opacity: 0.76;
+    }
+  }
+}

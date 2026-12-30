@@ -21,6 +21,13 @@ export default function Scene() {
       layers = el.querySelectorAll("i"),
       canvas = el.querySelector("canvas")!,
       ctx = canvas.getContext("2d")!;
+    const touch = matchMedia(
+      "(pointer: coarse) and (prefers-reduced-motion: no-preference)",
+    );
+    const timeline =
+      CSS.supports("animation-timeline: scroll(root)") &&
+      CSS.supports("animation-range: 0px 150svh");
+    let lastScroll = -1;
     let inView = false;
     let x = 0,
       y = 0,
@@ -51,24 +58,34 @@ export default function Scene() {
         layers.forEach((l) => (l.style.transform = ""));
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         previous = last = 0;
+        lastScroll = -1;
         a = b = 0;
         return;
       }
       id = requestAnimationFrame(draw);
       const dt = previous ? Math.min(t - previous, 50) : 16;
       previous = t;
-      const ease = 1 - Math.exp(-dt / 165);
-      a += (x - a) * ease;
-      b += (y - b) * ease;
-      const scroll = Math.max(0, window.scrollY);
-      layers.forEach((layer, i) => {
-        const plane = depth[i];
-        const tx = -a * plane.x;
-        const ty = scroll * plane.scroll - b * plane.y;
-        layer.style.transform = `translate3d(${tx}px,${ty}px,0)`;
-      });
-      if (t - last < 32) return;
-      last = t;
+      // Native scroll timelines stay synchronized during momentum scrolling.
+      // On older touch browsers only write transforms when the offset changes.
+      if (!touch.matches || !timeline) {
+        const scroll = Math.max(0, window.scrollY);
+        if (!touch.matches || scroll !== lastScroll) {
+          lastScroll = scroll;
+          const ease = 1 - Math.exp(-dt / 165);
+          a += (x - a) * ease;
+          b += (y - b) * ease;
+          layers.forEach((layer, i) => {
+            const plane = depth[i];
+            const tx = -a * plane.x;
+            const ty = scroll * plane.scroll - b * plane.y;
+            layer.style.transform = `translate3d(${tx}px,${ty}px,0)`;
+          });
+        }
+      }
+      // Carry the remainder across frames on 90 Hz and 120 Hz displays.
+      const rainFrame = Math.round((t * 30) / 1000);
+      if (rainFrame === last) return;
+      last = rainFrame;
       const w = el.clientWidth,
         h = el.clientHeight;
       if (canvas.width !== w || canvas.height !== h) {
@@ -80,7 +97,9 @@ export default function Scene() {
       ctx.fillStyle = mode === 1 ? "#c3ebff70" : "#b5dbff50";
       ctx.strokeStyle = "#aadfff75";
       ctx.beginPath();
-      for (const [u, v, z] of rain.slice(0, w / (mode === 1 ? 3 : 8))) {
+      const count = Math.min(rain.length, Math.floor(w / (mode === 1 ? 3 : 8)));
+      for (let i = 0; i < count; i++) {
+        const [u, v, z] = rain[i];
         const py = (v * h + t * (0.28 + z * 0.5)) % h;
         const px = (u * w - py * 0.12 + w) % w;
         const length = (mode === 1 ? 12 : 6) + z * 12;
@@ -141,9 +160,12 @@ export default function Scene() {
   return (
     <>
       <div ref={ref} className="scene" aria-hidden>
-        <i />
-        <i />
-        <i />
+        {depth.map(({ scroll }) => (
+          <i
+            key={scroll}
+            style={{ "--travel": `${150 * scroll}svh` } as React.CSSProperties}
+          />
+        ))}
         <canvas />
       </div>
       <button
